@@ -1,0 +1,131 @@
+<idea-plugin>
+    <id>com.liebreich.dbtstudio</id>
+    <name>dbt Studio</name>
+    <vendor email="support@liebreichsoftware.com" url="https://liebreichsoftware.com">Liebreich Software</vendor>
+
+    <!-- Core depends ONLY on platform so dbt Studio installs cleanly in PyCharm Community,
+         IntelliJ Community, PyCharm Pro, IntelliJ Ultimate, DataGrip, WebStorm, GoLand, Rider, etc. -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <!-- Optional IDE-specific enhancements -->
+    <depends optional="true" config-file="dbt-studio-yaml.xml">org.jetbrains.plugins.yaml</depends>
+    <depends optional="true" config-file="dbt-studio-json.xml">com.intellij.modules.json</depends>
+    <depends optional="true" config-file="dbt-studio-sql.xml">com.intellij.database</depends>
+
+    <!-- Unified Freemium descriptor (JetBrains Marketplace, EU Merchant of Record: JetBrains s.r.o.).
+         optional="true" ensures all free features stay 100% unlocked forever with ZERO startup popups. -->
+    <product-descriptor code="PLIEBREICHDBT"
+                        release-date="20261229"
+                        release-version="20271"
+                        optional="true"/>
+
+    <resource-bundle>messages.DbtStudioBundle</resource-bundle>
+
+    <description><![CDATA[
+        <p><em>Unofficial — not affiliated with or endorsed by dbt Labs or JetBrains.</em></p>
+        <p><strong>dbt Studio</strong> brings fast, 100% offline, manifest-driven dbt (<code>dbt-core</code> &amp; <code>dbt-fusion</code>) engineering workflows to every JetBrains IDE — PyCharm, DataGrip, IntelliJ IDEA (Community &amp; Ultimate), WebStorm, GoLand, and Rider.</p>
+        <h3>100% Offline, Zero Login &amp; Zero Telemetry</h3>
+        <ul>
+            <li>Runs strictly inside your local JVM with <strong>zero login</strong>, <strong>zero network calls</strong>, zero telemetry, zero external servers, and zero third-party runtime dependencies.</li>
+            <li><strong>Opt-in Lineage (No Auto-Popups):</strong> Opens only when you open the <em>dbt Studio</em> tool window — never steals focus or spawns diagram tabs when switching editors.</li>
+            <li>Works directly on GA JetBrains IDEs (<code>2026.1</code> through <code>2026.3+</code>, no EAP pin) using your local <code>target/manifest.json</code> (v8–v12+), optional production <code>state/manifest.json</code>, and your own BYO <code>dbt</code> / <code>dbtf</code> CLI executable.</li>
+        </ul>
+        <h3>Free Forever (Zero Nag Walls)</h3>
+        <ul>
+            <li><strong>Automatic dbt Project Detection &amp; Icons:</strong> Single-project and monorepo <code>dbt_project.yml</code> discovery, virtualenv <code>dbt</code>/<code>dbtf</code> lookup, and crisp project root icons.</li>
+            <li><strong>CLI Run Configurations &amp; Editor Actions:</strong> Run, Test, Build, and Compile models safely with starter Run Configurations (<code>dbt build</code>, <code>run</code>, <code>test</code>, <code>compile</code>).</li>
+            <li><strong>Manifest Lineage Browser:</strong> Interactive upstream/downstream lineage table from <code>target/manifest.json</code> (with <code>graph_summary.json</code> fallback) and double-click navigation.</li>
+            <li><strong><code>ref()</code> &amp; <code>source()</code> Navigation + Open Compiled SQL:</strong> Jump straight to referenced models/sources and open compiled SQL even in Community IDEs without DataGrip.</li>
+            <li><strong>YAML &amp; JSON Schema Autocomplete:</strong> Optional schema support for <code>dbt_project.yml</code> and <code>schema.yml</code> / <code>properties.yml</code> (Apache-2.0 schemas adapted from JetBrains' obsolete dbt plugin).</li>
+            <li><strong>Optional DataGrip / Database SQL Dialect Mapping:</strong> Automatically maps <code>models/</code> to Generic SQL dialect when the Database Tools plugin is installed.</li>
+        </ul>
+        <h3>Pro Features (Optional Subscription — <code>PLIEBREICHDBT</code>)</h3>
+        <ul>
+            <li><strong>Manifest State Impact View (Blast Radius):</strong> Compare prod <code>state/manifest.json</code> vs local <code>target/manifest.json</code> to classify code/config/schema changes, additions, and removals — then trace transitive downstream blast radius across models, snapshots, tests, metrics, and BI exposures with hop distance, risk ranking, and 1-click Markdown PR reports.</li>
+            <li><strong>Slim-CI Command Builder:</strong> Generate safe, properly quoted <code>dbt</code> / <code>dbtf</code> Slim-CI commands (<code>state:modified+</code>, <code>--defer</code>, <code>--favor-state</code>, <code>--target</code>, <code>--exclude</code>, <code>--indirect-selection</code>) in POSIX bash/zsh, PowerShell, or GitHub Actions YAML — and execute directly inside the IDE without shell injection.</li>
+            <li><strong>Compiled-SQL Side-by-Side Diff:</strong> Open IntelliJ's native side-by-side Diff viewer for <em>Source Jinja vs Local Compiled SQL</em> and <em>Prod Compiled SQL vs Local Compiled SQL</em>.</li>
+        </ul>
+        <p>Licensed under Apache License 2.0 (see bundled <code>LICENSE</code> and <code>NOTICE</code>). Includes Apache-2.0 schemas originally developed by JetBrains s.r.o. in <code>JetBrains/intellij-obsolete-plugins</code>.</p>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>2027.1.0</h3>
+        <ul>
+            <li>Initial unified Freemium release of <strong>dbt Studio</strong> (<code>com.liebreich.dbtstudio</code>) built for IntelliJ Platform 2026.1–2026.3+ (<code>261</code>+).</li>
+            <li>Optional dependency split for YAML, JSON Schema, and Database Tools so the plugin installs cleanly on both Community and Pro/Ultimate/DataGrip IDEs.</li>
+            <li>Replaced brittle internal WorkspaceModel codegen and removed all telemetry/FUS collectors for zero-egress stability.</li>
+            <li>Added Manifest State Impact View, Slim-CI Command Builder (POSIX / PowerShell / GitHub Actions YAML + <code>dbt</code>/<code>dbtf</code>), and native Compiled-SQL Side-by-Side Diff.</li>
+        </ul>
+    ]]></change-notes>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <dependencySupport kind="python" coordinate="dbt-core" displayName="dbt (Data Build Tool)"/>
+
+        <iconMapper mappingFile="DbtStudioIconMappings.json"/>
+
+        <toolWindow id="dbt Studio"
+                    anchor="bottom"
+                    secondary="true"
+                    icon="/icons/dbtStudioToolWindow.svg"
+                    factoryClass="com.liebreich.dbtstudio.intellij.DbtStudioToolWindowFactory"/>
+
+        <iconProvider implementation="com.liebreich.dbtstudio.intellij.DbtStudioIconProvider"/>
+
+        <postStartupActivity implementation="com.liebreich.dbtstudio.intellij.DbtStudioProjectActivity"/>
+
+        <configurationType implementation="com.liebreich.dbtstudio.intellij.DbtStudioRunConfigurationType"/>
+
+        <projectConfigurable groupId="tools"
+                             id="com.liebreich.dbtstudio.settings"
+                             bundle="messages.DbtStudioBundle"
+                             key="dbt.studio.display.name"
+                             instance="com.liebreich.dbtstudio.intellij.DbtStudioConfigurable"/>
+
+        <notificationGroup id="dbt Studio" displayType="BALLOON"/>
+    </extensions>
+
+    <actions>
+        <group id="com.liebreich.dbtstudio.ActionGroup"
+               text="dbt Studio"
+               popup="true"
+               icon="/icons/dbtStudio.svg">
+            <add-to-group group-id="EditorPopupMenu" anchor="last"/>
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+
+            <action id="com.liebreich.dbtstudio.RunModelAction"
+                    class="com.liebreich.dbtstudio.intellij.RunCurrentModelAction"
+                    text="Run Current Model (dbt run)"
+                    description="Run the active SQL model using dbt run --select &lt;model&gt;."/>
+            <action id="com.liebreich.dbtstudio.TestModelAction"
+                    class="com.liebreich.dbtstudio.intellij.TestCurrentModelAction"
+                    text="Test Current Model (dbt test)"
+                    description="Test the active SQL model using dbt test --select &lt;model&gt;."/>
+            <action id="com.liebreich.dbtstudio.BuildModelAction"
+                    class="com.liebreich.dbtstudio.intellij.BuildCurrentModelAction"
+                    text="Build Current Model (dbt build)"
+                    description="Build the active SQL model using dbt build --select &lt;model&gt;."/>
+            <action id="com.liebreich.dbtstudio.CompileModelAction"
+                    class="com.liebreich.dbtstudio.intellij.CompileCurrentModelAction"
+                    text="Compile Current Model (dbt compile)"
+                    description="Compile the active SQL model using dbt compile --select &lt;model&gt;."/>
+            <separator/>
+            <action id="com.liebreich.dbtstudio.GoToRefAction"
+                    class="com.liebreich.dbtstudio.intellij.GoToDbtRefAction"
+                    text="Go to ref() / source() Target"
+                    description="Navigate to the dbt model, seed, snapshot, or source referenced at the caret."/>
+            <action id="com.liebreich.dbtstudio.OpenCompiledSqlAction"
+                    class="com.liebreich.dbtstudio.intellij.OpenCompiledSqlAction"
+                    text="Open Compiled SQL"
+                    description="Open local compiled SQL from target/compiled or manifest.json."/>
+            <separator/>
+            <action id="com.liebreich.dbtstudio.DiffSourceCompiledAction"
+                    class="com.liebreich.dbtstudio.intellij.DiffSourceVsCompiledAction"
+                    text="Diff Source Jinja vs Local Compiled SQL (Pro)"
+                    description="Open side-by-side diff comparing source Jinja SQL against local compiled SQL."/>
+            <action id="com.liebreich.dbtstudio.DiffProdCompiledAction"
+                    class="com.liebreich.dbtstudio.intellij.DiffProdVsLocalCompiledAction"
+                    text="Diff Prod vs Local Compiled SQL (Pro)"
+                    description="Open side-by-side diff comparing production state compiled SQL against local compiled SQL."/>
+        </group>
+    </actions>
+</idea-plugin>

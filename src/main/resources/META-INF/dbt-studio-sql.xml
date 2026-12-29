@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <postStartupActivity implementation="com.liebreich.dbtstudio.optional.sql.DbtStudioSqlDialectActivity"/>
+    </extensions>
+</idea-plugin>

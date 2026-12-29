@@ -1,0 +1,5 @@
+<idea-plugin>
+    <extensions defaultExtensionNs="com.intellij">
+        <fileType name="YAML" fileNames="dbt_project.yml"/>
+    </extensions>
+</idea-plugin>

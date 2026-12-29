@@ -1,0 +1,32 @@
+dbt Studio (com.liebreich.dbtstudio)
+Copyright 2026 Liebreich Software (https://liebreichsoftware.com)
+
+This product includes software and JSON schema definitions derived from or
+inspired by the Apache-2.0 licensed project:
+
+  JetBrains/intellij-obsolete-plugins — dbt/
+  https://github.com/JetBrains/intellij-obsolete-plugins/tree/master/dbt
+  Copyright 2000-2026 JetBrains s.r.o. and contributors.
+  Licensed under the Apache License, Version 2.0.
+
+Files reused/adapted under Apache License 2.0:
+  - src/main/resources/schemas/dbt_project_yml_schema.json (unmodified upstream schema)
+  - src/main/resources/schemas/dbt_model_yml_schema.json (unmodified upstream schema)
+  - src/main/kotlin/com/liebreich/dbtstudio/optional/json/DbtStudioYmlSchemaProviderFactory.kt
+    (adapted from DbtYmlSchemaProviderFactory.kt under Apache 2.0; extended filename matching)
+  - src/main/kotlin/com/liebreich/dbtstudio/optional/sql/DbtStudioSqlDialectActivity.kt
+    (cleanly rewritten against public SqlDialectMappings API for IntelliJ Platform 2026.3+)
+
+New original components by Liebreich Software (Apache License 2.0 source):
+  - Core manifest parser, zero-dependency RFC-8259 JSON parser (MiniJson)
+  - Manifest State Impact View & transitive downstream blast-radius analyzer
+  - Slim-CI Command Builder (dbt / dbtf, POSIX / PowerShell / GitHub Actions YAML)
+  - Compiled-SQL Side-by-Side Diff resolver & diff summary engine
+  - Pure-platform ref() / source() navigation, project scanner, and CLI runner
+  - Unified Freemium licensing policy (PLIEBREICHDBT, optional="true")
+  - Custom dbt Studio plugin icons (pluginIcon.svg, pluginIcon_dark.svg, dbtStudio.svg, dbtStudio_dark.svg)
+
+All JetBrains FUS telemetry collectors (com.intellij.dbt.fus.*) and deprecated internal
+WorkspaceModel code-generated entities were removed.
+
+Unofficial product — not affiliated with, sponsored by, or endorsed by dbt Labs or JetBrains s.r.o.
