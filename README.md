@@ -135,3 +135,10 @@ Includes unmodified YAML/JSON schemas and adapted inspiration derived under Apac
 All JetBrains FUS telemetry collectors (`com.intellij.dbt.fus.*`), broken WorkspaceModel entity codegen, and the `PY-83705` auto-popup lineage listener were removed.
 
 > **Unofficial — not affiliated with or endorsed by dbt Labs or JetBrains s.r.o.**
+
+---
+
+## Install & Documentation
+
+- **JetBrains Marketplace (`#37929`, Freemium — bridges open DataGrip `DBE-19795`):** [plugins.jetbrains.com/plugin/37929-dbt-studio](https://plugins.jetbrains.com/plugin/37929-dbt-studio)
+- **Documentation & All 8 JetBrains Plugins:** [liebreichsoftware.com/apps/jetbrains/](https://liebreichsoftware.com/apps/jetbrains/) · [liebreichsoftware.com/pricing/](https://liebreichsoftware.com/pricing/)
