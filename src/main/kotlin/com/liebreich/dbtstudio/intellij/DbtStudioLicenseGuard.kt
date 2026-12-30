@@ -5,15 +5,15 @@ import com.intellij.ide.BrowserUtil
 import com.intellij.notification.NotificationGroupManager
 import com.intellij.notification.NotificationType
 import com.intellij.openapi.actionSystem.ActionManager
-import com.intellij.openapi.actionSystem.ActionUiKind
+import com.intellij.openapi.actionSystem.AnAction
 import com.intellij.openapi.actionSystem.AnActionEvent
 import com.intellij.openapi.actionSystem.DataContext
 import com.intellij.openapi.actionSystem.Presentation
-import com.intellij.openapi.actionSystem.ex.ActionUtil
 import com.intellij.openapi.project.Project
 import com.intellij.openapi.ui.Messages
 import com.intellij.ui.LicensingFacade
 import com.liebreich.dbtstudio.core.LicensePolicy
+import java.awt.event.InputEvent
 
 /**
  * Zero-egress local JetBrains Marketplace Freemium license inspector for PLIEBREICHDBT.
@@ -59,20 +59,8 @@ object DbtStudioLicenseGuard {
         val dialogMessage = message
             ?: "Start a 14-day trial or activate a license for dbt Studio (${LicensePolicy.PRODUCT_CODE}) to unlock State Impact View, Slim-CI Builder, and Compiled-SQL Diff."
         if (registerAction != null) {
-            try {
-                ActionUtil.performAction(
-                    registerAction,
-                    AnActionEvent.createEvent(
-                        asRegisterDataContext(LicensePolicy.PRODUCT_CODE, dialogMessage),
-                        Presentation(),
-                        "",
-                        ActionUiKind.NONE,
-                        null
-                    )
-                )
+            if (dispatchRegisterAction(registerAction, asRegisterDataContext(LicensePolicy.PRODUCT_CODE, dialogMessage))) {
                 return
-            } catch (_: Throwable) {
-                // Fall through to notification
             }
         }
         NotificationGroupManager.getInstance()
@@ -83,6 +71,72 @@ object DbtStudioLicenseGuard {
                 NotificationType.INFORMATION
             )
             .notify(project)
+    }
+
+    /**
+     * Cross-version dispatcher covering IntelliJ Platform 2024.2 (build 242) through 2026.3+ (build 263+):
+     * - 252+: official `AnActionEvent.createEvent(..., ActionUiKind.NONE, null)` + `ActionUtil.performAction`
+     * - 242..251: `ActionUtil.invokeAction(action, dataContext, "", null, null)` (never calls @OverrideOnly actionPerformed directly)
+     */
+    private fun dispatchRegisterAction(action: AnAction, dataContext: DataContext): Boolean {
+        val presentation = Presentation()
+        val event: AnActionEvent? = createCrossVersionActionEvent(dataContext, presentation)
+        return try {
+            val actionUtilCls = Class.forName("com.intellij.openapi.actionSystem.ex.ActionUtil")
+            if (event != null) {
+                try {
+                    val performMethod = actionUtilCls.getMethod("performAction", AnAction::class.java, AnActionEvent::class.java)
+                    performMethod.invoke(null, action, event)
+                    return true
+                } catch (_: NoSuchMethodException) {
+                    // Fall through to cross-version ActionUtil.invokeAction (242..251)
+                }
+            }
+            val invokeMethod = actionUtilCls.getMethod(
+                "invokeAction",
+                AnAction::class.java,
+                DataContext::class.java,
+                String::class.java,
+                InputEvent::class.java,
+                Runnable::class.java
+            )
+            invokeMethod.invoke(null, action, dataContext, "", null, null)
+            true
+        } catch (_: Throwable) {
+            false
+        }
+    }
+
+    private fun createCrossVersionActionEvent(dataContext: DataContext, presentation: Presentation): AnActionEvent? {
+        try {
+            val uiKindCls = Class.forName("com.intellij.openapi.actionSystem.ActionUiKind")
+            val noneField = uiKindCls.getField("NONE").get(null)
+            val createEvent = AnActionEvent::class.java.getMethod(
+                "createEvent",
+                DataContext::class.java,
+                Presentation::class.java,
+                String::class.java,
+                uiKindCls,
+                InputEvent::class.java
+            )
+            val ev = createEvent.invoke(null, dataContext, presentation, "", noneField, null)
+            if (ev is AnActionEvent) return ev
+        } catch (_: ReflectiveOperationException) {
+            // Fall through to 242-compatible factory
+        } catch (_: Throwable) {
+            return null
+        }
+        return try {
+            val legacy = AnActionEvent::class.java.getMethod(
+                "createFromDataContext",
+                String::class.java,
+                Presentation::class.java,
+                DataContext::class.java
+            )
+            legacy.invoke(null, "", presentation, dataContext) as? AnActionEvent
+        } catch (_: Throwable) {
+            null
+        }
     }
 
     private fun asRegisterDataContext(productCode: String, message: String?): DataContext = DataContext { dataId ->

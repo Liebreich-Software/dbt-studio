@@ -13,8 +13,8 @@ plugins {
 group = providers.gradleProperty("pluginGroup").get()
 version = providers.gradleProperty("pluginVersion").get()
 
-// Compile bytecode to Java 21 so a single artifact runs cleanly on both
-// 2026.1 (JBR 21) and 2026.2-2026.3+ (JBR 25).
+// Compile bytecode to Java 21 so a single artifact runs cleanly across
+// 2024.2-2025.3 (JBR 21), 2026.1 (JBR 21), and 2026.2-2026.3+ (JBR 25).
 java {
     sourceCompatibility = JavaVersion.VERSION_21
     targetCompatibility = JavaVersion.VERSION_21
@@ -83,11 +83,7 @@ intellijPlatform {
 
     pluginVerification {
         ides {
-            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PyCharmProfessional, "2026.1")
-            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PyCharmProfessional, "2026.2")
-            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.PyCharmProfessional, "2026.3")
-            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.IntellijIdeaUltimate, "2026.3")
-            create(org.jetbrains.intellij.platform.gradle.IntelliJPlatformType.DataGrip, "2026.3")
+            recommended()
         }
     }
 }

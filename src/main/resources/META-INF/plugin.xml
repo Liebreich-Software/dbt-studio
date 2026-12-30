@@ -28,7 +28,7 @@
         <ul>
             <li>Runs strictly inside your local JVM with <strong>zero login</strong>, <strong>zero network calls</strong>, zero telemetry, zero external servers, and zero third-party runtime dependencies.</li>
             <li><strong>Opt-in Lineage (No Auto-Popups):</strong> Opens only when you open the <em>dbt Studio</em> tool window — never steals focus or spawns diagram tabs when switching editors.</li>
-            <li>Works directly on GA JetBrains IDEs (<code>2026.1</code> through <code>2026.3+</code>, no EAP pin) using your local <code>target/manifest.json</code> (v8–v12+), optional production <code>state/manifest.json</code>, and your own BYO <code>dbt</code> / <code>dbtf</code> CLI executable.</li>
+            <li>Works directly on GA JetBrains IDEs (<code>2024.2</code> through <code>2026.3+</code>, <code>since-build="242"</code>, no EAP pin) using your local <code>target/manifest.json</code> (v8–v12+), optional production <code>state/manifest.json</code>, and your own BYO <code>dbt</code> / <code>dbtf</code> CLI executable.</li>
         </ul>
         <h3>Free Forever (Zero Nag Walls)</h3>
         <ul>
@@ -49,6 +49,11 @@
     ]]></description>
 
     <change-notes><![CDATA[
+        <h3>2027.1.1</h3>
+        <ul>
+            <li>Expanded compatibility to JetBrains IDEs <strong>2024.2–2026.3+</strong> (<code>since-build="242"</code>, verified across 8 IDE builds <code>IC-242</code> through <code>IU-263</code>).</li>
+            <li>Removed the first-open startup balloon notification — starter run configurations register silently with zero popups.</li>
+        </ul>
         <h3>2027.1.0</h3>
         <ul>
             <li>Initial unified Freemium release of <strong>dbt Studio</strong> (<code>com.liebreich.dbtstudio</code>) built for IntelliJ Platform 2026.1–2026.3+ (<code>261</code>+).</li>

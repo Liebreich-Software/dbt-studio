@@ -1,0 +1,31 @@
+version: 2
+
+sources:
+  - name: raw
+    schema: raw_erp
+    tables:
+      - name: orders
+        description: Synthetic order events for offline dbt Studio demos.
+
+models:
+  - name: stg_orders
+    description: Cleaned order events with net_amount_eur calculated.
+    columns:
+      - name: order_id
+        data_tests: [not_null, unique]
+  - name: fct_orders
+    description: Fact table consumed by executive revenue dashboard.
+    columns:
+      - name: order_id
+        data_tests: [not_null]
+      - name: net_amount_eur
+        description: Net order revenue in EUR after discounts.
+
+exposures:
+  - name: exec_revenue_dashboard
+    type: dashboard
+    url: https://example.invalid/dashboards/revenue
+    depends_on:
+      - ref('fct_orders')
+    owner:
+      name: Analytics Engineering

@@ -2,6 +2,8 @@
 package com.liebreich.dbtstudio.intellij
 
 import com.intellij.openapi.application.ApplicationManager
+import com.intellij.openapi.fileChooser.FileChooser
+import com.intellij.openapi.fileChooser.FileChooserDescriptor
 import com.intellij.openapi.fileChooser.FileChooserDescriptorFactory
 import com.intellij.openapi.options.SearchableConfigurable
 import com.intellij.openapi.project.Project
@@ -30,20 +32,16 @@ class DbtStudioConfigurable(private val project: Project) : SearchableConfigurab
     override fun createComponent(): JComponent {
         val svc = DbtStudioProjectService.getInstance(project)
         val rootField = TextFieldWithBrowseButton().also {
-            it.addBrowseFolderListener(project, FileChooserDescriptorFactory.createSingleFolderDescriptor()
-                .withTitle("Select dbt Project Root"))
+            it.attachChooser(this@DbtStudioConfigurable.project, "Select dbt Project Root", FileChooserDescriptorFactory.createSingleFolderDescriptor())
         }
         val execField = TextFieldWithBrowseButton().also {
-            it.addBrowseFolderListener(project, FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
-                .withTitle("Select dbt or dbtf Executable"))
+            it.attachChooser(this@DbtStudioConfigurable.project, "Select dbt or dbtf Executable", FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor())
         }
         val localManifest = TextFieldWithBrowseButton().also {
-            it.addBrowseFolderListener(project, FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor()
-                .withTitle("Select Local target/manifest.json"))
+            it.attachChooser(this@DbtStudioConfigurable.project, "Select Local target/manifest.json", FileChooserDescriptorFactory.createSingleFileNoJarsDescriptor())
         }
         val prodState = TextFieldWithBrowseButton().also {
-            it.addBrowseFolderListener(project, FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor()
-                .withTitle("Select Production state/ Directory or manifest.json"))
+            it.attachChooser(this@DbtStudioConfigurable.project, "Select Production state/ Directory or manifest.json", FileChooserDescriptorFactory.createSingleFileOrFolderDescriptor())
         }
         val target = JBTextField()
         val fusion = JBCheckBox("Prefer dbt-fusion (dbtf) when executable override is blank")
@@ -147,5 +145,17 @@ class DbtStudioConfigurable(private val project: Project) : SearchableConfigurab
         defaultTargetField = null
         preferFusionCheck = null
         detectedLabel = null
+    }
+
+    private fun TextFieldWithBrowseButton.attachChooser(
+        project: Project,
+        title: String,
+        descriptor: FileChooserDescriptor
+    ) {
+        val configured = descriptor.withTitle(title)
+        addActionListener {
+            val picked = FileChooser.chooseFile(configured, project, null) ?: return@addActionListener
+            text = picked.path
+        }
     }
 }

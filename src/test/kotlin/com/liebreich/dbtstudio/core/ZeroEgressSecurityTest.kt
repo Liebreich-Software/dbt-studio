@@ -76,13 +76,19 @@ class ZeroEgressSecurityTest {
     @Test
     fun pluginXmlAndIconsMeetMarketplaceAndSizeSpecs() {
         val gradleProps = Files.readString(Path.of("gradle.properties"), Charsets.UTF_8)
-        assertTrue(gradleProps.contains("pluginSinceBuild=261"), "Expected pluginSinceBuild=261")
+        assertTrue(gradleProps.contains("pluginSinceBuild=242"), "Expected pluginSinceBuild=242")
 
         val pluginXml = Files.readString(Path.of("src/main/resources/META-INF/plugin.xml"), Charsets.UTF_8)
         assertTrue(pluginXml.contains("""<iconMapper mappingFile="DbtStudioIconMappings.json"/>"""))
         assertTrue(pluginXml.contains("""icon="/icons/dbtStudioToolWindow.svg""""))
-        assertFalse(pluginXml.contains("2025.1"), "Must not claim unverified 2025.1 support")
-        assertFalse(pluginXml.contains("251"), "Must not claim unverified 251 build support")
+        assertTrue(pluginXml.contains("2024.2"), "Expected 2024.2 compatibility declaration")
+        assertTrue(pluginXml.contains("""since-build="242""""), "Expected since-build=\"242\" declaration")
+
+        val startupKt = Files.readString(
+            Path.of("src/main/kotlin/com/liebreich/dbtstudio/intellij/DbtStudioProjectActivity.kt"),
+            Charsets.UTF_8
+        )
+        assertFalse(startupKt.contains("createNotification"), "Startup activity must not emit welcome balloon popup")
 
         val twIcon = Files.readString(Path.of("src/main/resources/icons/dbtStudioToolWindow.svg"), Charsets.UTF_8)
         val twIconDark = Files.readString(Path.of("src/main/resources/icons/dbtStudioToolWindow_dark.svg"), Charsets.UTF_8)

@@ -1,0 +1,155 @@
+{
+  "metadata": {
+    "dbt_schema_version": "https://schemas.getdbt.com/dbt/manifest/v12.json",
+    "dbt_version": "1.9.4",
+    "project_name": "slim_ci_starter",
+    "adapter_type": "postgres",
+    "generated_at": "2026-12-30T20:20:00Z"
+  },
+  "nodes": {
+    "model.slim_ci_starter.stg_orders": {
+      "unique_id": "model.slim_ci_starter.stg_orders",
+      "name": "stg_orders",
+      "resource_type": "model",
+      "package_name": "slim_ci_starter",
+      "original_file_path": "models/staging/stg_orders.sql",
+      "compiled_path": "target/compiled/slim_ci_starter/models/staging/stg_orders.sql",
+      "raw_code": "with source as (\n    select * from {{ source('raw', 'orders') }}\n)\nselect\n    order_id,\n    customer_id,\n    gross_amount_eur,\n    coalesce(discount_eur, 0) as discount_eur,\n    gross_amount_eur - coalesce(discount_eur, 0) as net_amount_eur,\n    ordered_at\nfrom source\nwhere status != 'void'\n",
+      "checksum": {
+        "name": "sha256",
+        "checksum": "89b60e91a9afa6cf3b9d748b41645310e0aebc7e106ffff03ce4a2d4d7894f86"
+      },
+      "config": {
+        "materialized": "view"
+      },
+      "database": "analytics",
+      "schema": "staging",
+      "relation_name": "analytics.staging.stg_orders",
+      "description": "Cleaned order events.",
+      "tags": [
+        "staging"
+      ],
+      "depends_on": {
+        "nodes": [
+          "source.slim_ci_starter.raw.orders"
+        ]
+      },
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "description": "Primary key."
+        }
+      }
+    },
+    "model.slim_ci_starter.fct_orders": {
+      "unique_id": "model.slim_ci_starter.fct_orders",
+      "name": "fct_orders",
+      "resource_type": "model",
+      "package_name": "slim_ci_starter",
+      "original_file_path": "models/marts/fct_orders.sql",
+      "compiled_path": "target/compiled/slim_ci_starter/models/marts/fct_orders.sql",
+      "raw_code": "select\n    o.order_id,\n    o.customer_id,\n    o.gross_amount_eur,\n    o.discount_eur,\n    o.net_amount_eur,\n    o.ordered_at\nfrom {{ ref('stg_orders') }} as o\n",
+      "compiled_code": "select\n    o.order_id,\n    o.customer_id,\n    o.gross_amount_eur,\n    o.discount_eur,\n    o.net_amount_eur,\n    o.ordered_at\nfrom analytics.stg_orders as o\n",
+      "checksum": {
+        "name": "sha256",
+        "checksum": "071cac2ad423aef5aac9d8e50e73b99f725a446357c8b14a834cb1fb20cfa0f8"
+      },
+      "config": {
+        "materialized": "table"
+      },
+      "database": "analytics",
+      "schema": "marts",
+      "relation_name": "analytics.marts.fct_orders",
+      "description": "Fact table consumed by executive revenue dashboard.",
+      "tags": [
+        "marts",
+        "finance"
+      ],
+      "depends_on": {
+        "nodes": [
+          "model.slim_ci_starter.stg_orders"
+        ]
+      },
+      "columns": {
+        "order_id": {
+          "name": "order_id",
+          "description": "Primary key."
+        },
+        "net_amount_eur": {
+          "name": "net_amount_eur",
+          "description": "Net order revenue in EUR after discounts."
+        }
+      }
+    },
+    "test.slim_ci_starter.not_null_fct_orders_order_id": {
+      "unique_id": "test.slim_ci_starter.not_null_fct_orders_order_id",
+      "name": "not_null_fct_orders_order_id",
+      "resource_type": "test",
+      "package_name": "slim_ci_starter",
+      "original_file_path": "models/marts/schema.yml",
+      "depends_on": {
+        "nodes": [
+          "model.slim_ci_starter.fct_orders"
+        ]
+      }
+    }
+  },
+  "sources": {
+    "source.slim_ci_starter.raw.orders": {
+      "unique_id": "source.slim_ci_starter.raw.orders",
+      "name": "orders",
+      "source_name": "raw",
+      "resource_type": "source",
+      "package_name": "slim_ci_starter",
+      "original_file_path": "models/marts/schema.yml",
+      "database": "raw_erp",
+      "schema": "raw_erp",
+      "description": "Synthetic order events for offline dbt Studio demos."
+    }
+  },
+  "exposures": {
+    "exposure.slim_ci_starter.exec_revenue_dashboard": {
+      "unique_id": "exposure.slim_ci_starter.exec_revenue_dashboard",
+      "name": "exec_revenue_dashboard",
+      "resource_type": "exposure",
+      "package_name": "slim_ci_starter",
+      "original_file_path": "models/marts/schema.yml",
+      "type": "dashboard",
+      "url": "https://example.invalid/dashboards/revenue",
+      "owner": {
+        "name": "Analytics Engineering"
+      },
+      "depends_on": {
+        "nodes": [
+          "model.slim_ci_starter.fct_orders"
+        ]
+      }
+    }
+  },
+  "parent_map": {
+    "model.slim_ci_starter.stg_orders": [
+      "source.slim_ci_starter.raw.orders"
+    ],
+    "model.slim_ci_starter.fct_orders": [
+      "model.slim_ci_starter.stg_orders"
+    ],
+    "test.slim_ci_starter.not_null_fct_orders_order_id": [
+      "model.slim_ci_starter.fct_orders"
+    ],
+    "exposure.slim_ci_starter.exec_revenue_dashboard": [
+      "model.slim_ci_starter.fct_orders"
+    ]
+  },
+  "child_map": {
+    "source.slim_ci_starter.raw.orders": [
+      "model.slim_ci_starter.stg_orders"
+    ],
+    "model.slim_ci_starter.stg_orders": [
+      "model.slim_ci_starter.fct_orders"
+    ],
+    "model.slim_ci_starter.fct_orders": [
+      "test.slim_ci_starter.not_null_fct_orders_order_id",
+      "exposure.slim_ci_starter.exec_revenue_dashboard"
+    ]
+  }
+}

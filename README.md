@@ -1,19 +1,39 @@
 # dbt Studio (`com.liebreich.dbtstudio`)
 
-[![JetBrains IDEs](https://img.shields.io/badge/JetBrains-2026.1%E2%80%932026.3%2B-000000?logo=jetbrains&logoColor=white)](https://plugins.jetbrains.com/plugin/37929-dbt-studio)
+[![JetBrains IDEs](https://img.shields.io/badge/JetBrains-2024.2%E2%80%932026.3%2B%20(Build%20242%2B)-000000?logo=jetbrains&logoColor=white)](https://plugins.jetbrains.com/plugin/37929-dbt-studio)
+[![Version](https://img.shields.io/badge/Marketplace-v2027.1.1%20LIVE-16A34A)](https://plugins.jetbrains.com/plugin/37929-dbt-studio)
 [![dbt](https://img.shields.io/badge/dbt-core%20%26%20fusion-FF694B?logo=dbt&logoColor=white)](https://www.getdbt.com/)
 [![Privacy](https://img.shields.io/badge/Zero%20Login-Zero%20Telemetry-16A34A)](#privacy--architecture)
 [![License](https://img.shields.io/badge/Apache--2.0-Attribution-2563EB)](LICENSE)
-[![Docs](https://img.shields.io/badge/Docs-liebreichsoftware.com%2Fdbt--studio-0066CC)](https://liebreichsoftware.com/dbt-studio/)
+[![Guide](https://img.shields.io/badge/Comparison-dbt%20Plugins%202027-0066CC)](https://liebreichsoftware.com/guides/jetbrains-dbt-intellij-pycharm-2027/)
 
 > **Unofficial — not affiliated with or endorsed by dbt Labs or JetBrains s.r.o.**
 
-Fast, 100% offline, manifest-driven dbt (`dbt-core` & `dbt-fusion`) workflow plugin for **PyCharm, DataGrip, IntelliJ IDEA (Community & Ultimate), WebStorm, GoLand, and Rider** on IntelliJ Platform **`2026.1` (`261`) through `2026.3+` (`263.*`)** — no EAP pin.
+Fast, 100% offline, manifest-driven dbt (`dbt-core` & `dbt-fusion`) workflow plugin for **PyCharm, DataGrip, IntelliJ IDEA (Community & Ultimate), WebStorm, GoLand, and Rider** on IntelliJ Platform **`2024.2` (`242`) through `2026.3+` (`263.*`)** — no EAP pin.
 
-- **Documentation & Overview:** [https://liebreichsoftware.com/dbt-studio/](https://liebreichsoftware.com/dbt-studio/)
-- **JetBrains Marketplace:** [https://plugins.jetbrains.com/plugin/37929-dbt-studio](https://plugins.jetbrains.com/plugin/37929-dbt-studio) (`#37929`)
-- **Commercial Pro EULA:** [https://liebreichsoftware.com/jetbrains-eula.html](https://liebreichsoftware.com/jetbrains-eula.html)
-- **Privacy Policy:** [https://liebreichsoftware.com/privacy.html](https://liebreichsoftware.com/privacy.html)
+- **Install Free Core (`v2027.1.1` LIVE):** [JetBrains Marketplace #37929](https://plugins.jetbrains.com/plugin/37929-dbt-studio)
+- **Buy Pro / Start 14-Day Trial (`PLIEBREICHDBT`):** [Yearly `$49.00/yr`](https://www.jetbrains.com/shop/buy?item=P%3AN%3APLIEBREICHDBT%3AY) · [Monthly `$4.90/mo`](https://www.jetbrains.com/shop/buy?item=P%3AN%3APLIEBREICHDBT%3AM) · [Org Quote & Pricing](https://plugins.jetbrains.com/plugin/37929-dbt-studio/pricing) *(perpetual fallback license included; JetBrains s.r.o. Merchant of Record)*
+- **2027 Comparison & Migration Guide (vs `#28489`, `#24666`, `#31663`, `#33588`):** [liebreichsoftware.com/guides/jetbrains-dbt-intellij-pycharm-2027/](https://liebreichsoftware.com/guides/jetbrains-dbt-intellij-pycharm-2027/)
+- **Documentation & 60s Quickstart:** [liebreichsoftware.com/dbt-studio/](https://liebreichsoftware.com/dbt-studio/) · [Quickstart Docs](https://liebreichsoftware.com/docs/jetbrains/dbt-studio/)
+- **Commercial Pro EULA:** [liebreichsoftware.com/jetbrains-eula.html](https://liebreichsoftware.com/jetbrains-eula.html) · **Privacy:** [liebreichsoftware.com/privacy.html](https://liebreichsoftware.com/privacy.html)
+
+---
+
+## Try It in 30 Seconds (Zero Warehouse Credentials)
+
+This repository includes an Apache-2.0 companion starter project at [`examples/slim-ci-starter/`](examples/slim-ci-starter/) with a pre-built production `state/manifest.json` vs local `target/manifest.json` pair (plus compiled SQL artifacts):
+
+```bash
+git clone https://github.com/Liebreich-Software/dbt-studio.git
+# Open dbt-studio/examples/slim-ci-starter in PyCharm, DataGrip, or IntelliJ IDEA (2024.2–2026.3+)
+# In Settings -> Tools -> dbt Studio: set Prod state manifest to state/manifest.json
+```
+
+Immediately inspect:
+- **Free Opt-In Lineage Browser:** `raw.orders` -> `stg_orders` -> `fct_orders` -> `not_null_fct_orders_order_id` & `exec_revenue_dashboard` (exposure)
+- **Pro State Impact Blast Radius:** SQL change in `stg_orders` propagates downstream across `fct_orders`, `not_null_fct_orders_order_id`, and `exec_revenue_dashboard`
+- **Pro Compiled-SQL Side-by-Side Diff:** Prod vs Local compiled SQL on `models/marts/fct_orders.sql`
+- **Pro Slim-CI Command Builder:** Properly quoted `state:modified+ --defer --favor-state` in POSIX, PowerShell & GitHub Actions YAML
 
 ---
 
@@ -32,18 +52,18 @@ Fast, 100% offline, manifest-driven dbt (`dbt-core` & `dbt-fusion`) workflow plu
 
 ## Why `dbt Studio`?
 
-JetBrains officially deprecated and stopped publishing updates to its legacy `dbt Support` plugin (`28489`) after EAP build `263.6259.*`, leaving GA PyCharm Pro `2026.3` users without it. `dbt Studio` replaces the brittle WorkspaceModel/FUS stack with a clean, public-API, manifest-driven plugin:
+JetBrains moved its legacy `dbt Support` plugin (`28489`) to `JetBrains/intellij-obsolete-plugins` (`add45439`, `2026-10-01`), leaving its latest upload (`263.6259.32`) pinned strictly to `263.6259.*` with open YouTrack issue `PY-83705` (auto-popup lineage panel). `dbt Studio` replaces the brittle WorkspaceModel/FUS stack with a clean, public-API, manifest-driven plugin:
 
 - **100% Offline · Zero Login · Zero Telemetry:** Runs strictly inside your local JVM with zero outbound network calls, zero login walls, zero external servers, and zero third-party runtime dependencies (enforced by automated tests in `ZeroEgressSecurityTest`).
-- **No `PY-83705` Auto-Popup Bug:** Lineage is strictly opt-in inside the **dbt Studio** tool window — never steals editor focus or pops up diagram tabs on startup or file switch.
-- **No EAP Pin (`since-build="261"`, open `until-build`):** Built targeting Java 21 bytecode (`65.0`) across `2026.1`–`2026.3+` for PyCharm, DataGrip, and IntelliJ IDEA (optional YAML, JSON Schema, and Database Tools dependencies keep Community IDEs clean).
+- **No `PY-83705` Auto-Popup Bug & Zero Startup Balloons:** Lineage is strictly opt-in inside the **dbt Studio** tool window, and `v2027.1.1` registers starter run configurations silently with zero popups.
+- **Wide Compatibility (`since-build="242"`, open `until-build`):** Java 21 bytecode (`65.0`) verified with zero violations across 8 PyCharm releases (`PY-242` through `PY-263`, covering `2024.2`–`2026.3+`).
 - **`dbt-core` & `dbt-fusion` Friendly:** Automatically discovers project virtualenvs (`.venv`, `venv`, `env`), parent venvs, `~/.local/bin`, and `PATH` for `dbt` / `dbtf` (including Windows `.exe` / `.cmd` / `.bat` shims).
 
 ---
 
 ## Free vs. Pro
 
-All free features remain unlocked forever with zero startup popups. Pro features are licensed via JetBrains Marketplace (`PLIEBREICHDBT`, `optional="true"`). Check the [dbt Studio Marketplace listing (#37929)](https://plugins.jetbrains.com/plugin/37929-dbt-studio), [documentation page](https://liebreichsoftware.com/dbt-studio/#pricing), or your IDE's **Help → Manage Subscriptions…** dialog for live localized pricing, billing cycles, volume discounts, and trial availability.
+All free features remain unlocked forever with zero nag popups. Pro features are licensed via JetBrains Marketplace (`PLIEBREICHDBT`, `optional="true"`): **$4.90/month** or **$49.00/year** Individual (14-day free trial, perpetual fallback ON; volume org discounts via JetBrains s.r.o. MoR).
 
 | Capability | Free (Apache-2.0) | Pro (`PLIEBREICHDBT`) |
 |---|:---:|:---:|
@@ -76,20 +96,29 @@ All free features remain unlocked forever with zero startup popups. Pro features
 
 ## Installation
 
-1. Open **Settings / Preferences → Plugins → Marketplace** in PyCharm, DataGrip, or IntelliJ IDEA (`2026.1`–`2026.3+`).
-2. Search for **`dbt Studio`** (vendor: `Liebreich Software`) — or visit [JetBrains Marketplace #37929](https://plugins.jetbrains.com/plugin/37929-dbt-studio). *(Note: v2027.1.0 is currently in JetBrains Marketplace moderation review; full docs are live at [liebreichsoftware.com/dbt-studio/](https://liebreichsoftware.com/dbt-studio/).)*
-3. Install and restart if prompted. Open the **dbt Studio** tool window (`View → Tool Windows → dbt Studio`).
-4. *(Optional Pro)* Open **Help → Manage Subscriptions… → Plugins → dbt Studio** (or use the in-panel button) to activate a license or start an evaluation.
+1. Open **Settings / Preferences → Plugins → Marketplace** in PyCharm, DataGrip, or IntelliJ IDEA (`2024.2`–`2026.3+`).
+2. Search for **`dbt Studio`** (vendor: `Liebreich Software`) — or install directly from [JetBrains Marketplace #37929 (`v2027.1.1` LIVE)](https://plugins.jetbrains.com/plugin/37929-dbt-studio).
+3. Restart if prompted, then open **View → Tool Windows → dbt Studio**.
+4. *(Optional Pro)* Open **Help → Manage Subscriptions… → Plugins → dbt Studio**, or start a 14-day evaluation at [Marketplace Pricing](https://plugins.jetbrains.com/plugin/37929-dbt-studio/pricing).
 
 ---
 
 ## Build & Verify From Source
 
-Targets Java 21 bytecode (`65.0`), builds and verifies against IntelliJ Platform `2026.1`–`2026.3+`:
+Targets Java 21 bytecode (`65.0`), builds and verifies across IntelliJ Platform `2024.2`–`2026.3+` (`47/47` unit tests, `8/8` PY verifier builds):
 
 ```bash
 ./gradlew test buildSearchableOptions buildPlugin verifyPlugin
 ```
+
+---
+
+## Related Liebreich Zero-Egress JetBrains Plugins
+
+- [XRechnung 3.0 & ZUGFeRD EN 16931 Live Validator (#37131, `$29/yr`)](https://plugins.jetbrains.com/plugin/37131-xrechnung-3-0--zugferd-en-16931-live-validator) · [IDE Guide 2027](https://liebreichsoftware.com/guides/jetbrains-xrechnung-en16931-ide-2027/)
+- [ZeroLeak Secret & PII Guard (#37129, `$29/yr`)](https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard) · [OSS Lite Repo](https://github.com/Liebreich-Software/zeroleak-jetbrains-lite)
+- [BFSG & WCAG 2.2 AA Live Guard (#37130, `$29/yr`)](https://plugins.jetbrains.com/plugin/37130-bfsg--wcag-2-2-aa-live-guard) · [OSS Lite Repo](https://github.com/Liebreich-Software/bfsg-jetbrains-lite)
+- [NIS2 & DORA Live Compliance Guard (#37721, `$29/yr`)](https://plugins.jetbrains.com/plugin/37721-nis2--dora-live-compliance-guard) · [OSS Lite Repo](https://github.com/Liebreich-Software/nis2-dora-jetbrains-lite)
 
 ---
 

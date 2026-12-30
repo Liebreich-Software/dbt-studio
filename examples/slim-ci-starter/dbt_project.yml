@@ -1,0 +1,14 @@
+name: 'slim_ci_starter'
+version: '1.0.0'
+config-version: 2
+
+model-paths: ["models"]
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  slim_ci_starter:
+    staging:
+      +materialized: view
+    marts:
+      +materialized: table
